@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>????? Zirak 4K IPTV ?????????</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-main: #0a0a0d;
+            --bg-side: #111116;
+            --accent: #ff9f43; /* ??? ??????? ???? ??? ?????? ?? ??? Zirak 4K */
+            --text-main: #ffffff;
+            --text-sub: #a0a0aa;
+            --border: #1f1f23;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ???? ????? ?????? */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(rgba(10,10,13,0.85), rgba(10,10,13,0.95)), url('https://images.unsplash.com/photo-1574375927938-d5a98e8edd86?q=80&w=1000') no-repeat center/cover;
+        }
+
+        .login-box {
+            background-color: rgba(17, 17, 22, 0.95);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .login-box h2 { margin-bottom: 5px; color: var(--text-main); font-size: 28px; font-weight: bold; }
+        .login-box p { color: var(--accent); margin-bottom: 25px; font-size: 14px; letter-spacing: 1px; }
+        .input-group { margin-bottom: 15px; text-align: right; }
+        .input-group label { display: block; margin-bottom: 6px; color: var(--text-sub); font-size: 14px; }
+        .input-group input {
+            width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border);
+            background-color: #1a1a24; color: #fff; box-sizing: border-box; font-size: 15px;
+        }
+        .input-group input:focus { border-color: var(--accent); outline: none; }
+        
+        .login-btn {
+            width: 100%; padding: 13px; background-color: var(--accent); border: none;
+            color: black; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .login-btn:hover { background-color: #ffb167; }
+
+        /* ??????? ???????? ??? ?????? */
+        #main-app {
+            display: none; 
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ????? ?????? ?????? */
+        .navbar {
+            height: 65px;
+            background-color: var(--bg-side);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+        .navbar-brand span {
+            color: var(--accent);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-tab {
+            padding: 10px 22px;
+            cursor: pointer;
+            border-radius: 25px;
+            color: var(--text-sub);
+            font-weight: bold;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background-color: var(--accent);
+            color: black;
+        }
+
+        /* ??? ??????? */
+        .app-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ??????? ???????? ????????? */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-side);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+            color: var(--text-sub);
+            font-weight: bold;
+        }
+
+        .category-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .category-item {
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+
+        .category-item:hover, .category-item.active {
+            background-color: #1a1a26;
+            color: var(--text-main);
+        }
+
+        /* ????? ????? ??????? */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-main);
+        }
+
+        /* ????? ???? ??????? ?????? ?????? */
+        .player-container {
+            width: 100%;
+            height: 420px;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        video {
+            width: 100%;
+            max-width: 850px;
+            height: 100%;
+        }
+
+        /* ????? ???? ??? ?????? */
+        .items-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .items-container h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 18px;
+            border-right: 4px solid var(--accent);
+            padding-right: 10px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 18px;
+        }
+
+        .item-card {
+            background-color: var(--bg-side);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 5px 15px rgba(255, 159, 67, 0.2);
+        }
+
+        .item-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            background: #1a1a24;
+        }
+
+        .item-title {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ???? ???? ??????? */
+        .loader { display: none; color: var(--accent); margin: 20px auto; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-box">
+        <h2><i class="fa-solid fa-play-circle"></i> ZIRAK 4K</h2>
+        <p>???? ????? IPTV ????? ?????????</p>
+        <div class="input-group">
+            <label>???? ??????? (Host)</label>
+            <input type="url" id="host" placeholder="????: http://example.com:8080">
+        </div>
+        <div class="input-group">
+            <label>??? ???????? (Username)</label>
+            <input type="text" id="username" placeholder="??? ???????? ????? ??">
+        </div>
+        <div class="input-group">
+            <label>???? ?????? (Password)</label>
+            <input type="password" id="password" placeholder="???? ?????? ?????? ??">
+        </div>
+        <button class="login-btn" onclick="connectXtream()">????? ?????? ??????????</button>
+        <div id="login-loader" class="loader"><i class="fa-solid fa-spinner fa-spin"></i> ???? ??????? ???? ????? Zirak 4K...</div>
+    </div>
+</div>
+
+<div id="main-app">
+    <div class="navbar">
+        <div class="navbar-brand"><i class="fa-solid fa-tv"></i> ZIRAK <span>4K IPTV</span></div>
+        <div class="nav-tabs">
+            <div class="nav-tab active" id="tab-live" onclick="switchSection('live')"><i class="fa-solid fa-satellite-dish"></i> ?? ?????</div>
+            <div class="nav-tab" id="tab-movies" onclick="switchSection('movies')"><i class="fa-solid fa-film"></i> ?????</div>
+            <div class="nav-tab" id="tab-series" onclick="switchSection('series')"><i class="fa-solid fa-clapperboard"></i> ???????</div>
+        </div>
+        <div style="width: 120px;"></div>
+    </div>
+
+    <div class="app-body">
+        <div class="sidebar">
+            <div class="sidebar-header" id="sidebar-title">????? ?????????</div>
+            <div class="category-list" id="category-list"></div>
+        </div>
+
+        <div class="content-area">
+            <div class="player-container">
+                <video id="main-player" controls autoplay></video>
+            </div>
+
+            <div class="items-container">
+                <h3 id="current-title">???? ????? ?????? ?? ??????? ???????? ???? ??????? ??????? ?? ???????</h3>
+                <div class="items-grid" id="items-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let serverUrl = "";
+    let userCreds = {};
+    let currentSection = "live";
+
+    // ???????? ??????? ????? ????? CORS ????? ?? ??????? ???? ???? ???????
+    const corsProxy = "https://cors-anywhere.herokuapp.com/";
+
+    let dataStore = {
+        live: { categories: [], items: [] },
+        movies: { categories: [], items: [] },
+        series: { categories: [], items: [] }
+    };
+
+    async function connectXtream() {
+        const host = document.getElementById('host').value.trim();
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
+        const loader = document.getElementById('login-loader');
+
+        if(!host || !user || !pass) {
+            alert("?????? ????? ???? ?????? ??????? ???? ????!");
+            return;
+        }
+
+        loader.style.display = "block";
+        serverUrl = host.endsWith('/') ? host.slice(0, -1) : host;
+        userCreds = { user, pass };
+
+        const baseApi = `${corsProxy}${serverUrl}/player_api.php?username=${user}&password=${pass}`;
+
+        try {
+            const [liveCat, liveStreams, movieCat, movieStreams, seriesCat, seriesStreams] = await Promise.all([
+                fetch(`${baseApi}&action=get_live_categories`).then(r => r.json()).catch(() => []),
+                fetch(`${baseApi}&action=get_live_streams`).then(r => r.json()).catch(() => []),
+                fetch(`${baseApi}&action=get_vod_categories`).then(r => r.json()).catch(() => []),
+                fetch(`${baseApi}&action=get_vod_streams`).then(r => r.json()).catch(() => []),
+                fetch(`${baseApi}&action=get_series_categories`).then(r => r.json()).catch(() => []),
+                fetch(`${baseApi}&action=get_series`).then(r => r.json()).catch(() => [])
+            ]);
+
+            dataStore.live = { categories: liveCat, items: liveStreams };
+            dataStore.movies = { categories: movieCat, items: movieStreams };
+            dataStore.series = { categories: seriesCat, items: seriesStreams };
+
+            document.getElementById('login-screen').style.display = "none";
+            document.getElementById('main-app').style.display = "flex";
+
+            switchSection('live');
+
+        } catch (error) {
+            console.error(error);
+            alert("??? ??? ????????. ???? ?? ????? ?????? ??????? ???? ????.");
+        } finally {
+            loader.style.display = "none";
+        }
+    }
+
+    function switchSection(section) {
+        currentSection = section;
+        document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+        document.getElementById(`tab-${section}`).classList.add('active');
+
+        const titles = { live: "??????? ??????? ?????", movies: "??????? ????? ???????", series: "??????? ????????? ????????" };
+        document.getElementById('sidebar-title').innerText = titles[section];
+
+        document.getElementById('items-grid').innerHTML = "";
+        document.getElementById('current-title').innerText = "???? ??? ?? ??????? ???????? ???????...";
+
+        renderCategories(dataStore[section].categories);
+    }
+
+    function renderCategories(categories) {
+        const container = document.getElementById('category-list');
+        container.innerHTML = "";
+
+        if(!categories || categories.length === 0) {
+            container.innerHTML = "<p style='padding:10px; color:var(--text-sub)'>?? ????? ???? ??????</p>";
+            return;
+        }
+
+        categories.forEach(cat => {
+            const div = document.createElement('div');
+            div.className = "category-item";
+            div.innerHTML = `<i class="fa-solid fa-layer-group"></i> <span>${cat.category_name}</span>`;
+            div.onclick = () => {
+                document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+                div.classList.add('active');
+                renderItems(cat.category_id, cat.category_name);
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function renderItems(catId, catName) {
+        document.getElementById('current-title').innerText = catName;
+        const grid = document.getElementById('items-grid');
+        grid.innerHTML = "";
+
+        const filteredItems = dataStore[currentSection].items.filter(item => item.category_id === catId);
+
+        if(filteredItems.length === 0) {
+            grid.innerHTML = "<p>?????? ??? ???????? ?? ????? ??? ????? ???? ??????.</p>";
+            return;
+        }
+
+        filteredItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = "item-card";
+
+            let imgUrl = item.stream_icon || item.cover;
+            if(!imgUrl) imgUrl = 'https://via.placeholder.com/140x180/111116/ffffff?text=Zirak+4K';
+
+            card.innerHTML = `
+                <img src="${imgUrl}" onerror="this.src='https://via.placeholder.com/140x180/111116/ffffff?text=Zirak+4K'" alt="">
+                <div class="item-title">${item.name}</div>
+            `;
+
+            card.onclick = () => {
+                if (currentSection === 'live') {
+                    playMedia(item.stream_id, 'live', item.container_extension || 'ts');
+                } else if (currentSection === 'movies') {
+                    playMedia(item.stream_id, 'movie', item.container_extension || 'mp4');
+                }
+            };
+
+            grid.appendChild(card);
+        });
+    }
+
+    function playMedia(id, type, ext) {
+        const video = document.getElementById('main-player');
+        let mediaUrl = "";
+
+        if (type === 'live') {
+            mediaUrl = `${serverUrl}/live/${userCreds.user}/${userCreds.pass}/${id}.${ext}`;
+        } else if (type === 'movie') {
+            mediaUrl = `${serverUrl}/movie/${userCreds.user}/${userCreds.pass}/${id}.${ext}`;
+        }
+
+        if (Hls.isSupported() && (ext === 'm3u8' || type === 'live')) {
+            const hls = new Hls();
+            hls.loadSource(mediaUrl);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+        } else {
+            video.src = mediaUrl;
+            video.load();
+            video.play().catch(err => console.log("??? ????? ????? ???? ??????:", err));
+        }
+    }
+</script>
+
+</body>
+</html>
